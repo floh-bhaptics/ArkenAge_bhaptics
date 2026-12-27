@@ -16,7 +16,7 @@ using VitruviusVR.Player;
 using VitruviusVR.Items;
 
 
-[assembly: MelonInfo(typeof(ArkenAge_bhaptics.ArkenAge_bhaptics), "ArkenAge_bhaptics", "1.0.3", "Florian Fahrenberger")]
+[assembly: MelonInfo(typeof(ArkenAge_bhaptics.ArkenAge_bhaptics), "ArkenAge_bhaptics", "1.0.4", "Florian Fahrenberger")]
 [assembly: MelonGame("VitruviusVR", "Arken Age")]
 
 namespace ArkenAge_bhaptics
@@ -319,18 +319,21 @@ namespace ArkenAge_bhaptics
         [HarmonyPatch(typeof(PlayerInventorySlot), "RemoveNextItem")]
         public class bhaptics_removeItem
         {
-            [HarmonyPostfix]
-            public static void Postfix(PlayerInventorySlot __instance)
+            [HarmonyPrefix]
+            public static void Prefix(PlayerInventorySlot __instance, out string __state)
             {
-                string itemName = __instance.Items[0].Item.name;
-                if (itemName != null && (itemName.Contains("Shield") || itemName.Contains("HealthSyringe")))
-                {
+                __state = null;
+                try { __state = __instance.Items[0].Item.name; }
+                catch (Exception) { } // empty slot: use the default effect
+            }
+
+            [HarmonyPostfix]
+            public static void Postfix(string __state)
+            {
+                if (__state != null && (__state.Contains("Shield") || __state.Contains("HealthSyringe")))
                     tactsuitVr.PlaybackHaptics("chest_remove");
-                }
                 else
-                {
                     tactsuitVr.PlaybackHaptics("back_remove");
-                }
             }
         }
 
